@@ -2,6 +2,8 @@
 
 An AI agent for Cloudflare for SaaS operators. It onboards a customer's hostname, explains from live DNS evidence why one is not working, watches active ones for drift, and removes them without leaving dangling records.
 
+**Live demo:** https://cf-ai-hostname-agent.hemanthufcs.workers.dev
+
 Built on the Agents SDK, Durable Objects (SQLite), Workflows and Workers AI.
 
 | Assignment component | Where |
