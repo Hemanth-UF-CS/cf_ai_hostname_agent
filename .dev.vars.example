@@ -1,0 +1,7 @@
+# Leave empty to run in sandbox mode. All five are required for live mode.
+# CF_ZONE_ID=
+# CF_API_TOKEN=            # token scoped to SSL and Certificates: Edit on that zone
+# CF_ZONE_NAME=
+# CF_SAAS_TARGET=          # e.g. customers.example.com
+# ACCESS_TEAM_DOMAIN=      # e.g. https://myteam.cloudflareaccess.com
+# ACCESS_AUD=
