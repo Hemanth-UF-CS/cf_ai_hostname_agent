@@ -3,6 +3,9 @@ import { z } from "zod";
 import { explainCaError } from "../core/ca-errors";
 import type { Report } from "../core/types";
 import type { HostnameAgent } from "./agent";
+import { userNamed } from "./policy";
+
+export type ToolName = keyof ReturnType<typeof buildTools>;
 
 /** The model sees a compact report; the UI gets the same object for its card. */
 export function compact(r: Report) {
@@ -37,6 +40,9 @@ async function attempt<T>(fn: () => T | Promise<T>): Promise<T | { error: string
 const hostname = z.string().describe("Full hostname, for example shop.example.com");
 
 export function buildTools(agent: HostnameAgent) {
+  const requireNamed = (h: string) => {
+    if (!userNamed(h, agent.messages)) throw new Error(`The user did not ask about ${h}. No request was opened.`);
+  };
   return {
     diagnose_hostname: tool({
       description: "Check a hostname's live DNS, CAA, DNSSEC and validation records and explain what is wrong with it.",
@@ -55,6 +61,7 @@ export function buildTools(agent: HostnameAgent) {
       }),
       execute: ({ hostname, method }) =>
         attempt(async () => {
+          requireNamed(hostname);
           const row = await agent.startOnboarding(hostname, method);
           return { hostname: row.hostname, status: row.status, method: row.method, next: "Waiting for a person to approve it in the panel." };
         })
@@ -79,6 +86,7 @@ export function buildTools(agent: HostnameAgent) {
       inputSchema: z.object({ hostname }),
       execute: ({ hostname }) =>
         attempt(async () => {
+          requireNamed(hostname);
           const row = await agent.requestRemoval(hostname);
           return { hostname: row.hostname, status: row.status, next: "Waiting for a person to approve it in the panel." };
         })

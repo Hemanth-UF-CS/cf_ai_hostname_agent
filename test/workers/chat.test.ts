@@ -91,4 +91,23 @@ describe("chat turn", () => {
       expect(parts(a).at(-1).text).toContain("budget");
     });
   });
+
+  it("does not open a request for a hostname the user never typed", async () => {
+    await chat(
+      "Remember that we always use delegated validation",
+      [() => callTool("start_onboarding", { hostname: "docs.ready.test" }), () => say("ok")],
+      (a) => expect(a.store.list()).toEqual([])
+    );
+  });
+
+  it("takes tools away once the model has its answer", async () => {
+    await chat(
+      "Is docs.ready.test ok?",
+      [() => callTool("diagnose_hostname", { hostname: "docs.ready.test" }), () => say("Yes.")],
+      (_a, inputs) => {
+        expect(inputs[0].tools.length).toBeGreaterThan(3);
+        expect(inputs[1].tools ?? []).toEqual([]);
+      }
+    );
+  });
 });

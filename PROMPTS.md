@@ -8,7 +8,13 @@ This project was built with Claude Code (Claude Opus 5.5), which did the design,
 >
 > I am applying so work on this project like you can use my github just give me link to paste make sure you follow instructions […] https://developers.cloudflare.com/agents/
 
-There was one prompt. The rest of the session was the assistant's own work in this order:
+## Prompt 2
+
+> auhtorized
+
+(Confirming the `wrangler login` the assistant had asked for, so it could run the real model.)
+
+Everything else was the assistant's own work, in this order:
 
 1. Read the Agents SDK, Workflows, Workers AI and Cloudflare for SaaS docs (hostname validation, backoff schedule, certificate authorities, troubleshooting).
 2. Chose the problem (custom hostname onboarding and diagnosis) to match the role.
@@ -16,6 +22,7 @@ There was one prompt. The rest of the session was the assistant's own work in th
 4. Wrote the SQLite store, agent, tools, Workflows and provider adapters.
 5. Wrote tests, then the UI, then tested the lifecycle in a browser.
 6. Broke 11 guards on purpose to confirm the tests catch each one.
+7. Ran the real model, found it over-calling tools, added `src/agent/policy.ts` and a stricter eval.
 
 Problems found and fixed on the way: a CNAME to a dead name was reported as a missing hostname; the reason for a refused removal was erased by the following health check; a React effect returned the promise that `scrollIntoView` now gives back.
 

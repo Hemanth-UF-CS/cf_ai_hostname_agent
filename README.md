@@ -87,12 +87,12 @@ Deleting a custom hostname while the customer's CNAME still points at you leaves
 ## Tests
 
 ```sh
-npm test            # 96 tests: 65 unit, 31 inside workerd with real Durable Objects and Workflows
+npm test            # 109 tests: 76 unit, 33 inside workerd with real Durable Objects and Workflows
 npm run test:live   # 6 checks against real domains through 1.1.1.1
-npm run eval        # 12 prompts against the real model (needs wrangler login, uses neurons)
+npm run eval        # 20 prompts against the real model (needs wrangler login, uses neurons)
 ```
 
-The eval checks tool choice, that answers quote the actual evidence, and that the model does not claim an approval happened.
+The eval requires the exact set of tools, checks that answers quote the evidence, and fails if the model claims an approval happened. The first run, on 12 prompts with looser checks, scored 10: Llama kept calling tools after it had the answer, once tried to open an onboarding nobody asked for, and once never answered. `src/agent/policy.ts` now limits tools per step and only acts on hostnames the user typed. With that, 20 of 20 pass (12 tuned, 8 held out), the same in four consecutive runs. Turns took 0.8 to 8.7 seconds.
 
 ## Live mode
 
@@ -100,6 +100,8 @@ Set the variables in `.dev.vars.example` as secrets to manage a real zone throug
 
 ## Limits
 
+- One tool step per message (plus a diagnosis after a lookup), so "check this and then onboard it" takes two messages.
+- The model sometimes calls a warning a blocker. The card next to its answer shows the real severity.
 - The Cloudflare API adapter is tested with mocked responses, not against a live zone.
 - In the sandbox the random workspace id is the only credential, as with an unlisted link.
 - One resolver (1.1.1.1) is used. A CA checks from several locations, so split-horizon DNS can look fine here and still fail there.

@@ -13,6 +13,7 @@ import { CloudflareProvider } from "../providers/cloudflare";
 import { SandboxProvider } from "../providers/sandbox";
 import type { HostnameProvider } from "../providers/types";
 import { isLive } from "../access";
+import { toolsForStep, userText } from "./policy";
 import { systemPrompt } from "./prompt";
 import type { WorkspaceState } from "./state";
 import { type HostnameRow, StaleWorkflowError, Store } from "./store";
@@ -99,6 +100,7 @@ export class HostnameAgent extends AIChatAgent<Env, WorkspaceState> {
     if (!options?.continuation && !this.store.spendTurn(DAILY_TURNS)) {
       return this.say("This workspace has used its model budget for today. The check box and the hostname panel still work.");
     }
+    const asked = userText(this.messages.findLast((m) => m.role === "user") ?? { id: "", role: "user", parts: [] });
     const ai = createAI({ binding: this.env.AI });
     const result = streamText({
       model: ai(this.env.MODEL),
@@ -108,6 +110,7 @@ export class HostnameAgent extends AIChatAgent<Env, WorkspaceState> {
         toolCalls: "before-last-3-messages"
       }),
       tools: buildTools(this),
+      prepareStep: ({ steps }) => ({ activeTools: toolsForStep(steps.map((s) => s.toolCalls.map((t) => t.toolName)), asked) }),
       temperature: 0.1,
       maxOutputTokens: 700,
       stopWhen: stepCountIs(5),
