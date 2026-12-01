@@ -100,7 +100,7 @@ Set the variables in `.dev.vars.example` as secrets to manage a real zone throug
 
 ## Limits
 
-- The Cloudflare API adapter is tested against recorded response shapes, not a live zone.
+- The Cloudflare API adapter is tested with mocked responses, not against a live zone.
 - In the sandbox the random workspace id is the only credential, as with an unlisted link.
 - One resolver (1.1.1.1) is used. A CA checks from several locations, so split-horizon DNS can look fine here and still fail there.
 - Flattened CNAMEs are matched by address. Shared anycast addresses cannot prove ownership, so those hostnames need the TXT record.
